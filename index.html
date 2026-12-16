@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rouage — Le garage qui voit sous le capot</title>
+<meta name="description" content="Rouage : diagnostic interactif en vue rayons X, scan des pièces, devis instantané, atelier au glisser-déposer avec ponts élévateurs, suivi client et chiffres du garage en direct.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23ff6a1f' stroke-width='10' stroke-dasharray='9 6'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ff6a1f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('rouage-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="top" id="top">
+  <a class="brand" href="#accueil" aria-label="Rouage, accueil">
+    <svg viewBox="0 0 40 40" aria-hidden="true" class="gear"><path class="g1" d="M20 3l2.6 4.3 4.9-1.2.7 5 4.6 2-1.9 4.7 3.3 3.8-4 3 .9 4.9-5 .4-2 4.6-4.4-2.4-4.4 2.4-2-4.6-5-.4.9-4.9-4-3 3.3-3.8-1.9-4.7 4.6-2 .7-5 4.9 1.2z"/><circle class="g2" cx="20" cy="20" r="5.5"/></svg>
+    <span>Rouage</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Navigation principale">
+    <a href="#diagnostic">Diagnostic</a>
+    <a href="#devis">Devis</a>
+    <a href="#atelier">Atelier</a>
+    <a href="#suivi">Suivi</a>
+    <a href="#chiffres">Chiffres</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeBtn" aria-label="Passer au thème clair">
+      <svg viewBox="0 0 24 24" class="i-moon" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg viewBox="0 0 24 24" class="i-sun" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
+    <button class="icon-btn burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============================ ACCUEIL ============================ -->
+<section class="hero" id="accueil">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Atelier ouvert · 08:00 – 18:00</p>
+      <h1>Le garage qui voit <em>sous le capot.</em></h1>
+      <p class="lead">Rouage scanne chaque pièce en vue rayons X, chiffre la réparation en direct et pilote l'atelier pont par pont. Le client suit sa voiture, minute par minute.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#diagnostic">Lancer un diagnostic</a>
+        <a class="btn ghost" href="#devis">Faire un devis</a>
+      </div>
+    </div>
+    <dl class="kpis">
+      <div class="kpi"><dt>Véhicules à l'atelier</dt><dd id="kpiCars">0</dd></div>
+      <div class="kpi"><dt>Ponts occupés</dt><dd><span id="kpiLifts">0</span><small>/4</small></dd></div>
+      <div class="kpi"><dt>Chiffre du jour</dt><dd id="kpiCa">0 DT</dd></div>
+      <div class="kpi"><dt>Prêts à rendre</dt><dd id="kpiReady">0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================ DIAGNOSTIC ============================ -->
+<section class="sec" id="diagnostic" aria-labelledby="diagTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker">01 · Diagnostic</p>
+      <h2 id="diagTitle">Vue rayons X, pièce par pièce.</h2>
+      <p>Choisissez un véhicule, lancez le scan : le faisceau parcourt la voiture et chaque pièce prend la couleur de son état. Touchez une pièce pour le détail, ou passez en vue éclatée.</p>
+    </header>
+
+    <div class="diag">
+      <div class="diag-main card">
+        <div class="diag-bar">
+          <div class="chips" id="carChips" role="radiogroup" aria-label="Véhicule à diagnostiquer"></div>
+        </div>
+        <div class="car-stage" id="carStage">
+          <svg id="carSvg" viewBox="0 0 800 360" role="img" aria-labelledby="carSvgTitle">
+            <title id="carSvgTitle">Voiture en vue rayons X</title>
+            <defs>
+              <linearGradient id="beamGrad" x1="0" x2="1">
+                <stop offset="0" stop-color="var(--scan)" stop-opacity="0"/>
+                <stop offset=".75" stop-color="var(--scan)" stop-opacity=".35"/>
+                <stop offset="1" stop-color="var(--scan)" stop-opacity=".9"/>
+              </linearGradient>
+              <pattern id="blueprint" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern>
+              <radialGradient id="glassGrad" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="var(--glass-hi)"/><stop offset="1" stop-color="var(--glass)"/></radialGradient>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="800" height="360" fill="url(#blueprint)"/>
+            <ellipse cx="400" cy="318" rx="330" ry="14" class="shadow"/>
+            <!-- carrosserie -->
+            <g id="body" class="body">
+              <path class="shell" d="M66 258 C58 232 70 208 106 200 L214 186 C254 144 298 116 360 108 L496 106 C546 108 588 132 626 172 L698 188 C734 196 748 216 744 244 L742 258 L661 258 A54 54 0 0 0 553 258 L257 258 A54 54 0 0 0 149 258 Z"/>
+              <path class="glass" d="M248 178 C282 142 318 124 364 118 L420 116 L420 178 Z"/>
+              <path class="glass" d="M436 116 L494 116 C534 118 566 140 598 176 L436 178 Z"/>
+              <path class="trim" d="M110 214 L150 214 M256 214 L552 214 M662 214 L730 214"/>
+              <path class="trim" d="M428 114 L428 254"/>
+              <path class="trim" d="M300 184 L300 254"/>
+              <path class="trim faint" d="M560 188 L560 254"/>
+            </g>
+            <!-- pièces -->
+            <g class="part" data-part="moteur" tabindex="0" role="button" aria-label="Moteur">
+              <g class="xp">
+                <rect class="pf" x="102" y="206" width="108" height="46" rx="8"/>
+                <path class="pl" d="M114 206v-14h20v14M144 206v-14h20v14M174 206v-14h20v14"/>
+                <circle class="pl" cx="156" cy="229" r="11"/><path class="pl" d="M120 229h22M170 229h26"/>
+              </g>
+            </g>
+            <g class="part" data-part="distribution" tabindex="0" role="button" aria-label="Courroie de distribution">
+              <g class="xp">
+                <rect class="pf" x="214" y="204" width="36" height="50" rx="16" fill-opacity=".15"/>
+                <circle class="pl" cx="232" cy="216" r="8"/><circle class="pl" cx="232" cy="242" r="8"/>
+                <path class="pl thick" d="M224 216v26M240 216v26"/>
+              </g>
+            </g>
+            <g class="part" data-part="batterie" tabindex="0" role="button" aria-label="Batterie">
+              <g class="xp">
+                <rect class="pf" x="150" y="180" width="44" height="22" rx="4"/>
+                <path class="pl" d="M158 180v-6h8v6M178 180v-6h8v6M160 191h6M180 191h8M184 187v8"/>
+              </g>
+            </g>
+            <g class="part" data-part="clim" tabindex="0" role="button" aria-label="Climatisation">
+              <g class="xp">
+                <rect class="pf" x="74" y="214" width="22" height="40" rx="4"/>
+                <path class="pl" d="M78 222h14M78 230h14M78 238h14M78 246h14"/>
+              </g>
+            </g>
+            <g class="part" data-part="echappement" tabindex="0" role="button" aria-label="Échappement">
+              <g class="xp">
+                <path class="pl thick pipe" d="M232 262 C250 276 300 272 360 272 L640 272 C680 272 700 270 724 266"/>
+                <rect class="pf" x="440" y="263" width="90" height="18" rx="9"/>
+                <rect class="pf" x="610" y="262" width="58" height="20" rx="10"/>
+              </g>
+            </g>
+            <g class="part" data-part="suspension" tabindex="0" role="button" aria-label="Suspensions">
+              <g class="xp">
+                <path class="pl spring" d="M196 196 l14 6 -14 6 14 6 -14 6 14 6 -14 6"/>
+                <path class="pl spring" d="M600 196 l14 6 -14 6 14 6 -14 6 14 6 -14 6"/>
+              </g>
+            </g>
+            <g class="part" data-part="pneus" tabindex="0" role="button" aria-label="Pneus">
+              <g class="xp">
+                <circle class="tire" cx="203" cy="264" r="48"/>
+                <circle class="tire" cx="607" cy="264" r="48"/>
+                <circle class="pl tread" cx="203" cy="264" r="44"/>
+                <circle class="pl tread" cx="607" cy="264" r="44"/>
+              </g>
+            </g>
+            <g class="part" data-part="freins" tabindex="0" role="button" aria-label="Freins">
+              <g class="xp">
+                <g class="wheel"><circle class="pf" cx="203" cy="264" r="30"/><circle class="pl" cx="203" cy="264" r="22"/><circle class="pl" cx="203" cy="264" r="6"/><path class="pl caliper" d="M186 240 a30 30 0 0 1 34 0"/></g>
+                <g class="wheel"><circle class="pf" cx="607" cy="264" r="30"/><circle class="pl" cx="607" cy="264" r="22"/><circle class="pl" cx="607" cy="264" r="6"/><path class="pl caliper" d="M590 240 a30 30 0 0 1 34 0"/></g>
+              </g>
+            </g>
+            <g class="part" data-part="phares" tabindex="0" role="button" aria-label="Éclairage">
+              <g class="xp">
+                <path class="pf" d="M82 204 C92 196 112 194 128 196 L122 212 L80 214 Z"/>
+                <path class="pf" d="M720 194 L744 202 L744 220 L724 218 Z"/>
+              </g>
+            </g>
+            <!-- faisceau de scan -->
+            <g id="beam" class="beam" opacity="0">
+              <rect x="-140" y="40" width="140" height="290" fill="url(#beamGrad)"/>
+              <rect x="-2" y="40" width="3" height="290" class="beam-line"/>
+            </g>
+            <!-- étiquettes de la vue éclatée -->
+            <g id="labels" class="labels"></g>
+          </svg>
+          <div class="stage-hud">
+            <span class="hud-tag" id="hudCar">—</span>
+            <span class="hud-tag" id="hudScore" aria-live="polite">Santé —</span>
+          </div>
+        </div>
+        <div class="diag-actions">
+          <button class="btn primary" id="scanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M3 12h18"/></svg>Lancer le scan</button>
+          <button class="btn ghost" id="explodeBtn" aria-pressed="false">Vue éclatée</button>
+          <div class="legend" aria-hidden="true"><span class="lg ok">Bon</span><span class="lg warn">À surveiller</span><span class="lg bad">À remplacer</span></div>
+        </div>
+      </div>
+
+      <aside class="diag-side">
+        <div class="card parts-card">
+          <h3>État des pièces</h3>
+          <ul class="parts" id="partsList"></ul>
+        </div>
+        <div class="card detail" id="partDetail" aria-live="polite">
+          <p class="muted">Touchez une pièce sur la voiture ou dans la liste.</p>
+        </div>
+      </aside>
+      <div class="card term" aria-label="Journal du scanner">
+          <div class="term-head"><span></span><span></span><span></span><b>OBD-II</b></div>
+          <pre id="obdLog" aria-live="polite">Prêt. Sélectionnez un véhicule.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DEVIS ============================ -->
+<section class="sec alt" id="devis" aria-labelledby="devisTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker">02 · Devis instantané</p>
+      <h2 id="devisTitle">Le prix exact, avant de lever le capot.</h2>
+      <p>Pièces, main-d'œuvre au taux horaire, TVA 19 % et durée d'immobilisation : tout se recalcule à chaque choix. Les pièces repérées au diagnostic s'ajoutent d'un geste.</p>
+    </header>
+
+    <div class="devis">
+      <form class="card devis-form" id="devisForm" novalidate>
+        <div class="row2">
+          <label class="field">Immatriculation<input id="dvPlate" name="plate" placeholder="ex. 214 TU 7781" autocomplete="off" required></label>
+          <label class="field">Véhicule<input id="dvModel" name="model" placeholder="ex. Peugeot 208" autocomplete="off" required></label>
+        </div>
+        <div class="row2">
+          <label class="field">Kilométrage<input id="dvKm" name="km" type="number" min="0" step="1000" value="85000" inputmode="numeric"></label>
+          <label class="field">Client<input id="dvClient" name="client" placeholder="Nom du client" autocomplete="off" required></label>
+        </div>
+        <fieldset class="services">
+          <legend>Prestations</legend>
+          <div class="svc-grid" id="svcGrid"></div>
+        </fieldset>
+        <div class="opts">
+          <label class="switch"><input type="checkbox" id="dvFidel"><span></span>Client fidèle (-10 % main-d'œuvre)</label>
+          <label class="switch"><input type="checkbox" id="dvPret"><span></span>Véhicule de prêt (+25 DT / jour)</label>
+        </div>
+        <p class="form-err" id="dvErr" role="alert"></p>
+      </form>
+
+      <div class="card ticket" id="ticket">
+        <div class="ticket-head">
+          <span class="kicker">Devis</span>
+          <b id="dvNum">D-0001</b>
+        </div>
+        <ul class="lines" id="dvLines"><li class="empty">Aucune prestation choisie.</li></ul>
+        <div class="gauge-wrap" aria-hidden="true">
+          <svg viewBox="0 0 200 110" class="gauge"><path class="g-bg" d="M15 100 A85 85 0 0 1 185 100"/><path class="g-fg" id="gaugeArc" d="M15 100 A85 85 0 0 1 185 100"/><line id="gaugeNeedle" x1="100" y1="100" x2="100" y2="28" class="needle"/><circle cx="100" cy="100" r="7" class="hub"/></svg>
+          <div class="gauge-val"><span id="dvHours">0 h</span><small>immobilisation <b id="dvDays">—</b></small></div>
+        </div>
+        <dl class="totals">
+          <div><dt>Pièces</dt><dd id="dvParts">0,000 DT</dd></div>
+          <div><dt>Main-d'œuvre <small>(45 DT/h)</small></dt><dd id="dvLabor">0,000 DT</dd></div>
+          <div class="disc" id="dvDiscRow" hidden><dt>Remise fidélité</dt><dd id="dvDisc">0,000 DT</dd></div>
+          <div id="dvPretRow" hidden><dt>Véhicule de prêt</dt><dd id="dvPretV">0,000 DT</dd></div>
+          <div><dt>TVA 19 %</dt><dd id="dvTva">0,000 DT</dd></div>
+          <div class="ttc"><dt>Total TTC</dt><dd id="dvTotal">0,000 DT</dd></div>
+        </dl>
+        <button class="btn primary full" id="dvSubmit" type="submit" form="devisForm">Valider et ouvrir l'ordre de réparation</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ATELIER ============================ -->
+<section class="sec" id="atelier" aria-labelledby="atelierTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker">03 · Atelier</p>
+      <h2 id="atelierTitle">L'atelier, pont par pont.</h2>
+      <p>Glissez une voiture d'une étape à l'autre, ou utilisez le bouton « Étape suivante ». Une réparation demande un pont libre : quand les quatre sont pris, le passage est refusé. Le client est prévenu dès que sa voiture est prête.</p>
+    </header>
+
+    <div class="lifts" id="lifts" aria-label="Ponts élévateurs"></div>
+    <div class="board" id="board"></div>
+    <p class="hint" id="boardHint">Astuce : maintenez une carte puis déplacez-la vers une colonne.</p>
+  </div>
+</section>
+
+<!-- ============================ SUIVI ============================ -->
+<section class="sec alt" id="suivi" aria-labelledby="suiviTitle">
+  <div class="wrap suivi">
+    <header class="sec-head">
+      <p class="kicker">04 · Suivi client</p>
+      <h2 id="suiviTitle">Où en est ma voiture ?</h2>
+      <p>Le client saisit son immatriculation et voit l'étape en cours, le mécanicien et l'heure prévue de restitution. Suivi en temps réel de l'atelier.</p>
+    </header>
+    <form class="card track-form" id="trackForm">
+      <label class="field">Immatriculation<input id="trackInput" placeholder="ex. 184 TU 2045" autocomplete="off"></label>
+      <button class="btn primary" type="submit">Suivre</button>
+      <p class="muted small" id="trackHint"></p>
+    </form>
+    <div class="card track-res" id="trackRes" aria-live="polite" hidden></div>
+  </div>
+</section>
+
+<!-- ============================ CHIFFRES ============================ -->
+<section class="sec" id="chiffres" aria-labelledby="chiffresTitle">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="kicker">05 · Chiffres</p>
+      <h2 id="chiffresTitle">Le tableau de bord du garage.</h2>
+      <p>Chiffre d'affaires de la semaine, répartition des prestations et occupation des ponts, mis à jour à chaque devis validé et à chaque voiture rendue prête.</p>
+    </header>
+    <div class="stats">
+      <div class="card stat-big">
+        <h3>Chiffre d'affaires · 7 jours</h3>
+        <div class="bars" id="caChart" role="img" aria-label="Chiffre d'affaires des 7 derniers jours"></div>
+        <div class="tip" id="caTip" hidden></div>
+      </div>
+      <div class="card">
+        <h3>Prestations</h3>
+        <div class="donut-wrap"><svg viewBox="0 0 120 120" class="donut" id="donut" role="img" aria-label="Répartition des prestations"></svg><div class="donut-c"><b id="donutTotal">0</b><small>interventions</small></div></div>
+        <ul class="dlegend" id="donutLegend"></ul>
+      </div>
+      <div class="card">
+        <h3>Occupation des ponts</h3>
+        <ul class="liftbars" id="liftBars"></ul>
+        <div class="rating"><b>4,8</b><span class="stars" aria-hidden="true">★★★★★</span><small>Avis clients · 312 avis</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand small"><svg viewBox="0 0 40 40" aria-hidden="true" class="gear"><path class="g1" d="M20 3l2.6 4.3 4.9-1.2.7 5 4.6 2-1.9 4.7 3.3 3.8-4 3 .9 4.9-5 .4-2 4.6-4.4-2.4-4.4 2.4-2-4.6-5-.4.9-4.9-4-3 3.3-3.8-1.9-4.7 4.6-2 .7-5 4.9 1.2z"/><circle class="g2" cx="20" cy="20" r="5.5"/></svg>Rouage</span>
+    <p>Projet vitrine — véhicules, clients et chiffres fictifs. Conçu et développé par <b>Rayen Ayed</b> · @rayen_ayed_ranos</p>
+    <button class="btn ghost small" id="resetBtn">Réinitialiser la démo</button>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-card">
+    <div class="or-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="modalTitle">Ordre de réparation ouvert</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalClose">Fermer</button>
+      <a class="btn primary" href="#atelier" id="modalGo">Voir l'atelier</a>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
